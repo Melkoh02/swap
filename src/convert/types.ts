@@ -21,7 +21,17 @@ export type Settings = {
   bitrate: number
 }
 
-export type Job = { file: File; from: FormatId; to: FormatId; settings: Settings }
+/** An archive turned into this is a list of what is in it. */
+export const TABLE = 'csv' satisfies FormatId
+
+export type Job = {
+  file: File
+  from: FormatId
+  to: FormatId
+  settings: Settings
+  /** Only this many pages. */
+  limit?: number
+}
 export type Result = {
   files: File[]
   /** Something the person should know about what came out. */

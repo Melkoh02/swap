@@ -20,6 +20,8 @@ type State = {
   settings: Settings
   running: boolean
   notice: string | null
+  /** The file being looked at: whose it is, and which of its files. */
+  preview: { id: number; file: number } | null
 }
 
 const SAVED = 'swap-choices'
@@ -40,7 +42,7 @@ function remembered(): Pick<State, 'targets' | 'settings'> {
   }
 }
 
-export const useSwap = create<State>(() => ({ items: [], running: false, notice: null, ...remembered() }))
+export const useSwap = create<State>(() => ({ items: [], running: false, notice: null, preview: null, ...remembered() }))
 const { getState: get, setState: set } = useSwap
 
 useSwap.subscribe((now, before) => {
@@ -53,6 +55,9 @@ useSwap.subscribe((now, before) => {
 })
 
 export const notify = (notice: string | null) => set({ notice })
+
+export const openPreview = (id: number) => set({ preview: { id, file: 0 } })
+export const closePreview = () => set({ preview: null })
 
 let nextId = 1
 
