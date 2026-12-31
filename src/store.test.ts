@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest'
-import { addFiles, chooseSetting, chooseTarget, updateItem, useSwap } from './store'
+import { addFiles, chooseSetting, chooseTarget, moveUp, updateItem, useSwap } from './store'
 
 const file = (name: string) => new File(['x'], name)
 const items = () => useSwap.getState().items
@@ -37,4 +37,12 @@ it('keeps what is done when pictures are to be joined', () => {
   items().forEach(({ id }) => updateItem(id, { status: 'done' }))
   chooseSetting('image', { join: true })
   expect(items().every((item) => item.status === 'done')).toBe(true)
+})
+
+it('moves a file up among those of its kind', () => {
+  addFiles([file('a.pdf'), file('b.csv'), file('c.pdf')])
+  moveUp(items()[2].id)
+  expect(items().map((item) => item.file.name)).toEqual(['c.pdf', 'b.csv', 'a.pdf'])
+  moveUp(items()[0].id)
+  expect(items()[0].file.name).toBe('c.pdf')
 })

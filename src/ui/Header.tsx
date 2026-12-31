@@ -2,7 +2,7 @@ import { Download, MonitorDown, Plus } from 'lucide-react'
 import { download, joinPdfs } from '../download'
 import { install, useInstall } from '../install'
 import { convertAll, stop } from '../queue'
-import { useSwap, type Item } from '../store'
+import { joins, useSwap, type Item } from '../store'
 import { pickFiles } from './pickFiles'
 
 export function Header() {
@@ -23,19 +23,28 @@ export function Header() {
 function MainButton() {
   const items = useSwap((s) => s.items)
   const running = useSwap((s) => s.running)
-  const join = useSwap((s) => s.settings.join && s.targets.image === 'pdf')
+  const joinPictures = useSwap((s) => joins('image', s))
+  const joinDocuments = useSwap((s) => joins('pdf', s))
   if (!items.length) return null
   if (running) return <button type="button" className="primary" onClick={stop}>Stop</button>
   const waiting = items.filter((item) => item.status === 'waiting').length
   if (waiting) return <button type="button" className="primary" onClick={convertAll}>{waiting === 1 ? 'Convert' : `Convert ${waiting} files`}</button>
   const made = (some: Item[]) => some.flatMap((item) => item.result?.files ?? [])
-  const pages = join ? made(items.filter((item) => item.kind === 'image')) : []
+  const parts = [
+    { name: 'pictures.pdf', files: joinPictures ? made(items.filter((item) => item.kind === 'image')) : [] },
+    { name: 'joined.pdf', files: joinDocuments ? made(items.filter((item) => item.kind === 'pdf')) : [] },
+  ].filter(({ files }) => files.length > 1)
   const files = made(items)
-  const count = pages.length > 1 ? files.length - pages.length + 1 : files.length
+  const alone = files.filter((file) => !parts.some((part) => part.files.includes(file)))
+  const count = alone.length + parts.length
   const take = async () => {
-    if (pages.length < 2) return download(files)
-    const joined = await joinPdfs(pages)
-    if (joined) await download([joined, ...files.filter((file) => !pages.includes(file))])
+    const joined: File[] = []
+    for (const part of parts) {
+      const one = await joinPdfs(part.files, part.name)
+      if (!one) return
+      joined.push(one)
+    }
+    await download([...joined, ...alone])
   }
   return <button type="button" className="primary" disabled={!files.length} onClick={take}><Download />{count > 1 ? 'Download all' : 'Download'}</button>
 }

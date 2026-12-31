@@ -26,7 +26,7 @@ type State = {
 
 const SAVED = 'swap-choices'
 const TARGETS: State['targets'] = { image: 'jpg', video: 'mp4', audio: 'mp3', document: 'pdf', pdf: 'jpg', archive: 'zip', font: 'woff2', table: 'json', subtitles: 'srt' }
-const SETTINGS: Settings = { quality: 85, side: 0, join: false, strip: false, lines: 0, videoQuality: 'same', gifWidth: 480, gifRate: 10, dpi: 150, bitrate: 192 }
+const SETTINGS: Settings = { quality: 85, side: 0, most: 0, join: false, strip: false, lines: 0, videoQuality: 'same', gifWidth: 480, gifRate: 10, pages: 'join', dpi: 150, bitrate: 192 }
 
 function remembered(): Pick<State, 'targets' | 'settings'> {
   try {
@@ -80,6 +80,20 @@ export function removeItem(id: number) {
   set({ items: get().items.filter((item) => item.id !== id) })
   checkTargets()
 }
+
+/** Files that will become one PDF are put in it in this order. */
+export function moveUp(id: number) {
+  const items = [...get().items]
+  const from = items.findIndex((item) => item.id === id)
+  const to = items.findLastIndex((item, i) => i < from && item.kind === items[from].kind)
+  if (to < 0) return
+  ;[items[to], items[from]] = [items[from], items[to]]
+  set({ items })
+}
+
+/** Whether the files of a kind end up in one PDF. */
+export const joins = (kind: Kind, { targets, settings }: Pick<State, 'targets' | 'settings'>) =>
+  targets[kind] === 'pdf' && (kind === 'image' ? settings.join : kind === 'pdf' && settings.pages === 'join')
 
 export const clearKind = (kind: Kind) => set({ items: get().items.filter((item) => item.kind !== kind) })
 

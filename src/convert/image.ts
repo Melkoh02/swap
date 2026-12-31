@@ -32,7 +32,10 @@ export async function convertImage({ file, from, to, settings }: Job, tell: Tell
     const save = (data: Uint8Array, number?: number) => new File([data.slice()], rename(file.name, to, number), { type: formatOf(to).mime })
 
     if (MOVES.includes(from) && images.length > 1) {
-      if (MOVES.includes(to)) return { files: [writeMoving(images, to, settings, save)] }
+      if (MOVES.includes(to)) {
+        const moving = writeMoving(images, to, settings, save)
+        return { files: [moving], note: to === 'webp' && settings.most && moving.size > settings.most ? 'Bigger than you asked, since it moves' : undefined }
+      }
       if (to === 'mp4' || to === 'webm') {
         images.coalesce()
         const { filmFrames } = await import('./media')
@@ -57,7 +60,35 @@ export async function convertImage({ file, from, to, settings }: Job, tell: Tell
 
 function writeOne(image: IMagickImage, to: FormatId, settings: Settings, save: (data: Uint8Array) => File) {
   prepare(image, to, settings)
-  return image.write(formatOf(to).magick as MagickFormat, save)
+  const write = () => image.write(formatOf(to).magick as MagickFormat, save)
+  const file = write()
+  return settings.most && file.size > settings.most && (to === 'jpg' || to === 'webp') ? squeeze(image, settings, write) : file
+}
+
+/** Below this it is better to have fewer pixels. */
+const LEAST_QUALITY = 40
+
+/** The best quality that fits. If none does, the picture gets smaller too. */
+function squeeze(image: IMagickImage, { quality, most }: Settings, write: () => File) {
+  for (let turn = 0; ; turn++) {
+    let low = Math.min(LEAST_QUALITY, quality)
+    image.quality = low
+    let best = write()
+    if (best.size > most && turn < 6 && Math.min(image.width, image.height) > 16) {
+      shrink(image, Math.floor(Math.max(image.width, image.height) * Math.min(0.9, Math.sqrt(most / best.size) * 0.97)))
+      continue
+    }
+    if (best.size > most) throw new Problem('This picture can’t be made that small. Choose a bigger size.')
+    let high = quality
+    while (high - low > 3) {
+      const middle = Math.round((low + high) / 2)
+      image.quality = middle
+      const next = write()
+      if (next.size <= most) [low, best] = [middle, next]
+      else high = middle
+    }
+    return best
+  }
 }
 
 function writeMoving(images: IMagickImageCollection, to: FormatId, settings: Settings, save: (data: Uint8Array) => File) {

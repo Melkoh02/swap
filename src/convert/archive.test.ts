@@ -53,7 +53,7 @@ it('joins PDFs in the order they are given', async () => {
     widths.forEach((width) => pdf.addPage([width, 100]))
     return new File([await pdf.save() as Uint8Array<ArrayBuffer>], 'a.pdf')
   }
-  const joined = await joinPdfs([await make(10, 20), await make(30)])
+  const joined = await joinPdfs([await make(10, 20), await make(30)], 'all.pdf')
   const pages = (await PDFDocument.load(await joined!.arrayBuffer())).getPages()
   expect(pages.map((page) => page.getWidth())).toEqual([10, 20, 30])
 })
