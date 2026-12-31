@@ -25,6 +25,8 @@ export type Settings = {
   bitrate: number
 }
 
+export const LOCKED_DOCUMENT = 'This document is locked with a password. Save a copy without one first.'
+
 /** An archive turned into this is a list of what is in it. */
 export const TABLE = 'csv' satisfies FormatId
 

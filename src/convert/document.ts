@@ -11,7 +11,7 @@ import remarkStringify from 'remark-stringify'
 import { unified } from 'unified'
 import { formatOf, rename, type FormatId } from './formats'
 import { readText } from './text'
-import { Problem, type Job, type Result, type Tell } from './types'
+import { LOCKED_DOCUMENT, Problem, type Job, type Result, type Tell } from './types'
 
 /*
  * Every document becomes a tree of headings, paragraphs, lists and tables, and
@@ -41,12 +41,23 @@ export async function convertDocument({ file, from, to }: Job, tell: Tell): Prom
 }
 
 async function readDocument(file: File, from: FormatId): Promise<Page> {
+  if (from === 'docx' || from === 'pptx') {
+    // With a password, Office puts the whole file inside one of its old kind.
+    const start = new Uint8Array(await file.slice(0, 4).arrayBuffer())
+    if (String(start) === '208,207,17,224') throw new Problem(LOCKED_DOCUMENT)
+  }
   if (from === 'epub') return (await import('./epub')).readEpub(new Uint8Array(await file.arrayBuffer()))
   if (from === 'docx') {
     const { default: mammoth } = await import('mammoth')
     const { value } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })
     return readPage(value)
   }
+  if (from === 'odt' || from === 'pptx' || from === 'fb2') {
+    const { readFb2, readOdt, readPptx } = await import('./office')
+    const read = { odt: readOdt, pptx: readPptx, fb2: readFb2 }[from]
+    return readPage(read(new Uint8Array(await file.arrayBuffer())))
+  }
+  if (from === 'rtf') return readPage((await import('./rtf')).readRtf(new Uint8Array(await file.arrayBuffer())))
   const text = (await readText(file)).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
   return from === 'html' ? readPage(text) : from === 'md' ? readMarkdown(text) : fromPlain(text)
 }

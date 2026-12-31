@@ -1,6 +1,7 @@
 import { XMLBuilder, XMLParser, XMLValidator } from 'fast-xml-parser'
 import Papa from 'papaparse'
 import type { CellObject } from 'write-excel-file/universal'
+import * as TOML from 'smol-toml'
 import YAML from 'yaml'
 import { formatOf, rename, type FormatId } from './formats'
 import { readText } from './text'
@@ -16,7 +17,7 @@ type Fields = { [key: string]: Tree }
 export type Data = { sheets: Sheet[] } | { tree: Tree }
 
 export async function convertTable({ file, from, to }: Job): Promise<Result> {
-  const data = from === 'xlsx' ? { sheets: await readExcel(file) } : readData(await readText(file), from)
+  const data = from === 'xlsx' ? { sheets: await readExcel(file) } : from === 'ods' ? { sheets: await readOpen(file) } : readData(await readText(file), from)
   const save = (content: BlobPart, number?: number) => new File([content], rename(file.name, to, number), { type: formatOf(to).mime })
   if (to === 'xlsx') return { files: [save(await writeExcel(toSheets(data)))] }
   if (to === 'csv' || to === 'tsv') {
@@ -39,6 +40,10 @@ export function readData(text: string, from: FormatId): Data {
       return { sheets: [{ name: 'Sheet1', rows: data.map((row) => row.map(fromText)) }] }
     }
     case 'json': return { tree: attempt(() => JSON.parse(clean, keepDigits) as Tree, 'JSON') }
+    case 'jsonl': return {
+      tree: clean.split('\n').flatMap((line, i) => (line.trim() ? [attempt(() => JSON.parse(line, keepDigits) as Tree, `JSON on line ${i + 1}`)] : [])),
+    }
+    case 'toml': return { tree: attempt(() => smallNumbers(TOML.parse(clean, { integersAsBigInt: true })), 'TOML') }
     case 'yaml': return {
       tree: attempt(() => {
         const documents = YAML.parseAllDocuments(clean, { intAsBigInt: true })
@@ -159,8 +164,21 @@ export const writeRows = (rows: Row[], to: FormatId) => `${Papa.unparse(rows, { 
 export function writeTree(tree: Tree, to: FormatId) {
   if (to === 'json') return `${JSON.stringify(tree, null, 2)}\n`
   if (to === 'yaml') return YAML.stringify(tree, { lineWidth: 0 })
+  if (to === 'jsonl') return findList(tree).map((item) => `${JSON.stringify(item)}\n`).join('')
+  if (to === 'toml') {
+    const full = withoutEmpty(tree)
+    // A list has no name here, so it needs one.
+    return `${TOML.stringify(isFields(full) ? full : { row: full }).trimEnd()}\n`
+  }
   const builder = new XMLBuilder({ ignoreAttributes: false, attributeNamePrefix: '@', format: true, suppressEmptyNode: true, suppressBooleanAttributes: false })
   return `<?xml version="1.0" encoding="UTF-8"?>\n${builder.build(forXml(tree))}`
+}
+
+/** TOML has no way to say that something is empty. */
+function withoutEmpty(tree: Tree): Tree {
+  if (Array.isArray(tree)) return tree.filter((item) => item !== null).map(withoutEmpty)
+  if (isFields(tree)) return Object.fromEntries(Object.entries(tree).filter(([, value]) => value !== null).map(([key, value]) => [key, withoutEmpty(value)]))
+  return tree
 }
 
 /** XML needs one element around everything, and names without spaces. */
@@ -191,6 +209,12 @@ async function readExcel(file: File): Promise<Sheet[]> {
   const filled = sheets.filter(({ data }) => data.length)
   if (!filled.length) throw new Problem('This spreadsheet is empty.')
   return filled.map(({ sheet, data }) => ({ name: sheet, rows: data.map((row) => row.map((cell) => (cell instanceof Date ? cell.toISOString().replace(/T00:00:00\.000Z$/, '').replace(/\.000Z$/, '') : cell))) }))
+}
+
+async function readOpen(file: File): Promise<Sheet[]> {
+  const sheets = (await import('./ods')).readOds(new Uint8Array(await file.arrayBuffer()))
+  if (!sheets.length) throw new Problem('This spreadsheet is empty.')
+  return sheets
 }
 
 async function writeExcel(sheets: Sheet[]) {
