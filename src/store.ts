@@ -88,9 +88,9 @@ function checkTargets() {
   if (!targetsOf('image', items).flat().includes(targets.image)) chooseTarget('image', TARGETS.image)
 }
 
-/** What was made with other choices no longer fits them. */
+/** What was made with other choices no longer fits them. A new id also ends a conversion that is still going. */
 const startOver = (kinds: Kind[]) => get().items.map((item): Item =>
-  kinds.includes(item.kind) && item.status !== 'waiting' ? { ...item, status: 'waiting', progress: 0, text: undefined, result: undefined } : item)
+  kinds.includes(item.kind) && item.status !== 'waiting' ? { ...item, id: nextId++, status: 'waiting', progress: 0, text: undefined, result: undefined } : item)
 
 export function chooseTarget(kind: Kind, target: FormatId) {
   if (get().targets[kind] !== target) set({ targets: { ...get().targets, [kind]: target }, items: startOver([kind]) })
