@@ -1,0 +1,40 @@
+# Swap
+
+A file converter that runs in the browser, at [swap.melkoh.dev](https://swap.melkoh.dev). Drop pictures, video, sound, tables or subtitles, choose a format and take the results. The sibling of [Snip](https://github.com/Melkoh02/video-editor) and [Snap](https://github.com/Melkoh02/snap), with the same look.
+
+Files never leave your device.
+
+## What it converts
+
+| | Opens | Saves |
+| --- | --- | --- |
+| **Pictures** | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, SVG, HEIC, PSD, TGA, JP2, QOI, and camera RAW: CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, PDF |
+| **Video** | MP4, WebM, MOV, MKV, TS | MP4, WebM, MOV, MKV, GIF, or only the sound |
+| **Sound** | MP3, M4A, WAV, OGG, FLAC, AAC | MP3, M4A, WAV, OGG, FLAC |
+| **Tables** | CSV, TSV, Excel (xlsx), JSON, YAML, XML | The same six |
+| **Subtitles** | SRT, VTT, ASS | The same three |
+
+- Many files at once, with one zip to download
+- Moving GIF and WebP pictures stay moving, and can become MP4 or WebM
+- Quality and size, and photos can lose the place, date and camera they carry
+- A video that already fits the format is copied rather than made again, so nothing is lost
+- Install it as an app. Converters you have used also work without a connection
+
+What a browser can do with video depends on its own codecs. HEVC video, for example, only opens where the device can play it.
+
+## Development
+
+```sh
+npm install
+npm run dev
+```
+
+`npm run lint`, `npm test` and `npm run build` are the checks to pass before a commit.
+
+| Folder | What is in it |
+| --- | --- |
+| `src/convert` | The formats and one engine for each kind of file. Runs in a worker |
+| `src/ui` | The interface |
+| `src/queue.ts` | Hands files to the workers and stops them |
+
+Pictures go through [ImageMagick](https://github.com/dlemstra/magick-wasm), video and sound through [Mediabunny](https://mediabunny.dev) and the browser's own codecs. Each engine is fetched the first time a file needs it: about 5.6 MB for pictures.

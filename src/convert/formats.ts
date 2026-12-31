@@ -1,0 +1,101 @@
+export type Kind = 'image' | 'video' | 'audio' | 'table' | 'subtitles'
+
+export type Format = {
+  /** Shown to people, and short enough for a file's tile. */
+  label: string
+  kind: Kind
+  /** File endings, the usual one first. */
+  ends: string[]
+  mime: string
+  /** What ImageMagick calls it. */
+  magick?: string
+  /** It can be opened but not saved. */
+  readOnly?: true
+  /** What choosing it means, in a few words. */
+  about?: string
+}
+
+const image = (label: string, ends: string[], mime: string, magick: string, about?: string): Format =>
+  ({ label, kind: 'image', ends, mime, magick, ...(about ? { about } : { readOnly: true }) })
+const raw = (label: string, magick = label) => image(label, [label.toLowerCase()], `image/x-${label.toLowerCase()}`, magick)
+
+export const FORMATS = {
+  jpg: image('JPG', ['jpg', 'jpeg', 'jfif', 'jpe'], 'image/jpeg', 'JPEG', 'Opens everywhere. Clear areas turn white'),
+  png: image('PNG', ['png', 'apng'], 'image/png', 'PNG', 'Exact, and keeps clear areas. Larger files'),
+  webp: image('WebP', ['webp'], 'image/webp', 'WEBP', 'Small files for the web. Keeps clear areas and movement'),
+  avif: image('AVIF', ['avif'], 'image/avif', 'AVIF', 'The smallest files, but slower to make'),
+  gif: image('GIF', ['gif'], 'image/gif', 'GIF', 'Up to 256 colours. Keeps movement'),
+  bmp: image('BMP', ['bmp', 'dib'], 'image/bmp', 'BMP', 'For old programs. Very large files'),
+  tiff: image('TIFF', ['tiff', 'tif'], 'image/tiff', 'TIFF', 'Exact, for print and archives. Large files'),
+  ico: image('ICO', ['ico', 'cur'], 'image/x-icon', 'ICO', 'A website or Windows icon, in six sizes up to 256'),
+  jxl: image('JXL', ['jxl'], 'image/jxl', 'JXL', 'Small and sharp, but few programs open it yet'),
+  pdf: { label: 'PDF', kind: 'image', ends: ['pdf'], mime: 'application/pdf', magick: 'PDF', about: 'One document for each picture' },
+  // The page draws these as PNG first, since only a browser does it well.
+  svg: image('SVG', ['svg'], 'image/svg+xml', 'PNG'),
+  heic: image('HEIC', ['heic', 'heif', 'hif'], 'image/heic', 'HEIC'),
+  psd: image('PSD', ['psd', 'psb'], 'image/vnd.adobe.photoshop', 'PSD'),
+  tga: image('TGA', ['tga'], 'image/x-tga', 'TGA'),
+  jp2: image('JP2', ['jp2', 'j2k', 'jpf'], 'image/jp2', 'JP2'),
+  qoi: image('QOI', ['qoi'], 'image/x-qoi', 'QOI'),
+  cr2: raw('CR2'),
+  cr3: raw('CR3'),
+  nef: raw('NEF'),
+  arw: raw('ARW'),
+  dng: raw('DNG'),
+  raf: raw('RAF'),
+  orf: raw('ORF'),
+  rw2: raw('RW2'),
+
+  mp4: { label: 'MP4', kind: 'video', ends: ['mp4', 'm4v'], mime: 'video/mp4', about: 'Plays everywhere' },
+  webm: { label: 'WebM', kind: 'video', ends: ['webm'], mime: 'video/webm', about: 'For websites' },
+  mov: { label: 'MOV', kind: 'video', ends: ['mov', 'qt'], mime: 'video/quicktime', about: 'For Apple’s programs' },
+  mkv: { label: 'MKV', kind: 'video', ends: ['mkv'], mime: 'video/x-matroska', about: 'Holds almost any video as it is' },
+  ts: { label: 'TS', kind: 'video', ends: ['ts', 'mts', 'm2ts'], mime: 'video/mp2t', readOnly: true },
+
+  mp3: { label: 'MP3', kind: 'audio', ends: ['mp3'], mime: 'audio/mpeg', about: 'Plays everywhere' },
+  m4a: { label: 'M4A', kind: 'audio', ends: ['m4a', 'm4b'], mime: 'audio/mp4', about: 'Sounds better than MP3 at the same size' },
+  wav: { label: 'WAV', kind: 'audio', ends: ['wav'], mime: 'audio/wav', about: 'Exact, for editing. Large files' },
+  ogg: { label: 'OGG', kind: 'audio', ends: ['ogg', 'oga', 'opus'], mime: 'audio/ogg', about: 'Small files that sound good' },
+  flac: { label: 'FLAC', kind: 'audio', ends: ['flac'], mime: 'audio/flac', about: 'Exact, at about half the size of WAV' },
+  aac: { label: 'AAC', kind: 'audio', ends: ['aac'], mime: 'audio/aac', readOnly: true },
+
+  csv: { label: 'CSV', kind: 'table', ends: ['csv'], mime: 'text/csv', about: 'A plain table that any program opens' },
+  tsv: { label: 'TSV', kind: 'table', ends: ['tsv', 'tab'], mime: 'text/tab-separated-values', about: 'Like CSV, with tabs in place of commas' },
+  xlsx: { label: 'Excel', kind: 'table', ends: ['xlsx'], mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', about: 'A spreadsheet, for Excel, Sheets or Numbers' },
+  json: { label: 'JSON', kind: 'table', ends: ['json'], mime: 'application/json', about: 'For code. The first row names the fields' },
+  yaml: { label: 'YAML', kind: 'table', ends: ['yaml', 'yml'], mime: 'application/yaml', about: 'For settings files. Easy to read' },
+  xml: { label: 'XML', kind: 'table', ends: ['xml'], mime: 'application/xml', about: 'For older systems' },
+
+  srt: { label: 'SRT', kind: 'subtitles', ends: ['srt'], mime: 'application/x-subrip', about: 'Works in almost every player' },
+  vtt: { label: 'VTT', kind: 'subtitles', ends: ['vtt'], mime: 'text/vtt', about: 'For video on websites' },
+  ass: { label: 'ASS', kind: 'subtitles', ends: ['ass', 'ssa'], mime: 'text/x-ssa', about: 'For styling in a subtitle editor' },
+} satisfies Record<string, Format>
+
+export type FormatId = keyof typeof FORMATS
+
+export const formatOf = (id: FormatId): Format => FORMATS[id]
+const IDS = Object.keys(FORMATS) as FormatId[]
+
+/** What a file is, from its name or else from what the browser says about it. */
+export function detect(name: string, mime = ''): FormatId | null {
+  const end = /\.([^.]+)$/.exec(name)?.[1].toLowerCase()
+  const known = IDS.find((id) => end && formatOf(id).ends.includes(end)) ?? IDS.find((id) => mime && formatOf(id).mime === mime.split(';')[0])
+  // PDFs can only be made here, not opened.
+  return known === 'pdf' ? null : (known ?? null)
+}
+
+const saved = (kind: Kind) => IDS.filter((id) => formatOf(id).kind === kind && !formatOf(id).readOnly)
+const SOUND = saved('audio')
+const MOVING: FormatId[] = ['gif', 'webp']
+
+/** What files of one kind can all become, in groups. */
+export function targetsFor(kind: Kind, sources: FormatId[]): FormatId[][] {
+  if (kind === 'video') return [[...saved('video'), 'gif'], SOUND]
+  if (kind === 'image' && sources.length && sources.every((id) => MOVING.includes(id))) return [saved('image'), ['mp4', 'webm']]
+  return [saved(kind)]
+}
+
+export const ACCEPT = IDS.filter((id) => id !== 'pdf').flatMap((id) => formatOf(id).ends.map((end) => `.${end}`)).join()
+
+export const rename = (name: string, target: FormatId, number?: number) =>
+  `${name.replace(/\.[^.]+$/, '') || 'file'}${number ? `-${number}` : ''}.${formatOf(target).ends[0]}`
