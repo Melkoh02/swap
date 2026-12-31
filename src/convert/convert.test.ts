@@ -18,15 +18,16 @@ describe('formats', () => {
     expect(detect('a.b.jpeg')).toBe('jpg')
     expect(detect('photo', 'image/png')).toBe('png')
     expect(detect('talk', 'audio/mpeg')).toBe('mp3')
-    expect(detect('notes.docx')).toBeNull()
-    expect(detect('scan.pdf', 'application/pdf')).toBeNull()
+    expect(detect('notes.docx')).toBe('docx')
+    expect(detect('scan', 'application/pdf')).toBe('pdf')
+    expect(detect('setup.exe')).toBeNull()
   })
   it('uses each ending once', () => {
     const ends = Object.values(FORMATS).flatMap((format) => format.ends)
     expect(new Set(ends).size).toBe(ends.length)
   })
   it('never offers a format it can only open, and explains the others', () => {
-    for (const kind of ['image', 'video', 'audio', 'table', 'subtitles'] as const) {
+    for (const kind of ['image', 'video', 'audio', 'document', 'pdf', 'table', 'subtitles'] as const) {
       for (const id of targetsFor(kind, ['gif']).flat()) {
         expect(formatOf(id).readOnly).toBeUndefined()
         expect(formatOf(id).about).toBeTruthy()

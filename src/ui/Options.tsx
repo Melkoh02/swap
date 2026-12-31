@@ -12,6 +12,14 @@ export function Options({ kind, target, choose }: Props) {
   const now = useSwap((s) => s.settings)
   const picture = kind === 'image' && !has(target, 'mp4', 'webm')
   const film = kind === 'video' && has(target, 'mp4', 'webm', 'mov', 'mkv')
+  if (kind === 'pdf' && target !== 'txt') {
+    return (
+      <div className="options">
+        {target === 'jpg' && <Slider label="Quality" min={10} max={100} step={5} value={now.quality} display={`${now.quality}%`} onChange={(quality) => choose({ quality })} />}
+        <Choice label="Dots an inch" value={now.dpi} options={[{ value: 96, label: '96, screen' }, { value: 150, label: '150' }, { value: 300, label: '300, print' }]} onChange={(dpi) => choose({ dpi })} />
+      </div>
+    )
+  }
   if (!picture && kind !== 'video' && !has(target, 'mp3', 'm4a', 'ogg')) return null
   return (
     <div className="options">

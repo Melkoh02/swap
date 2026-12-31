@@ -5,6 +5,7 @@ const KINDS: { kind: Kind; from: string; to: string; text: string }[] = [
   { kind: 'image', from: 'HEIC', to: 'JPG', text: 'Pictures' },
   { kind: 'video', from: 'MOV', to: 'MP4', text: 'Video' },
   { kind: 'audio', from: 'WAV', to: 'MP3', text: 'Sound' },
+  { kind: 'document', from: 'Word', to: 'PDF', text: 'Documents' },
   { kind: 'table', from: 'CSV', to: 'JSON', text: 'Tables' },
   { kind: 'subtitles', from: 'SRT', to: 'VTT', text: 'Subtitles' },
 ]

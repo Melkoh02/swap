@@ -8,6 +8,8 @@ const NAMES: Record<Kind, [string, string]> = {
   image: ['picture', 'pictures'],
   video: ['video', 'videos'],
   audio: ['sound', 'sounds'],
+  document: ['document', 'documents'],
+  pdf: ['PDF', 'PDFs'],
   table: ['table', 'tables'],
   subtitles: ['subtitle file', 'subtitle files'],
 }

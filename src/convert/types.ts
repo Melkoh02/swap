@@ -13,6 +13,8 @@ export type Settings = {
   videoQuality: 'same' | 'high' | 'medium' | 'low'
   gifWidth: number
   gifRate: number
+  /** Pages of a PDF, in dots an inch. */
+  dpi: number
   /** Kilobits a second. */
   bitrate: number
 }
