@@ -2,6 +2,25 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-31
+
+### Added
+
+- A look at every result before downloading it, with a before and after for pictures, and buttons to copy or share it
+- Several PDFs can be joined into one, in the order you choose, and one can be split into its pages
+- JPG and WebP pictures can be kept under 5 MB, 2 MB, 1 MB or 500 KB
+- Whole folders can be dropped
+- The browser tab shows how many files are done
+- Documents to open: ODT, RTF, PowerPoint and FB2
+- Tables: JSONL and TOML both ways, and ODS to open
+- Subtitles: LRC both ways, SBV to open, and saving only the text
+- Pictures to open: DDS, EXR, HDR, PCX, PNM and 17 more kinds of camera RAW
+- AIFF sound, CAB, JAR and APK archives, and TTC font collections to open
+
+### Changed
+
+- Word files locked with a password now say so
+
 ## [1.1.0] - 2026-12-31
 
 ### Added
@@ -32,5 +51,6 @@ The first release.
 - Installs as an app, and works offline with the converters already used
 - Phone layout
 
+[1.2.0]: https://github.com/Melkoh02/swap/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Melkoh02/swap/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Melkoh02/swap/releases/tag/v1.0.0
