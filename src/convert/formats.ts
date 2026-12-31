@@ -1,4 +1,4 @@
-export type Kind = 'image' | 'video' | 'audio' | 'document' | 'pdf' | 'table' | 'subtitles'
+export type Kind = 'image' | 'video' | 'audio' | 'document' | 'pdf' | 'table' | 'subtitles' | 'archive' | 'font'
 
 export type Format = {
   /** Shown to people, and short enough for a file's tile. */
@@ -75,6 +75,20 @@ export const FORMATS = {
   srt: { label: 'SRT', kind: 'subtitles', ends: ['srt'], mime: 'application/x-subrip', about: 'Works in almost every player' },
   vtt: { label: 'VTT', kind: 'subtitles', ends: ['vtt'], mime: 'text/vtt', about: 'For video on websites' },
   ass: { label: 'ASS', kind: 'subtitles', ends: ['ass', 'ssa'], mime: 'text/x-ssa', about: 'For styling in a subtitle editor' },
+
+  zip: { label: 'ZIP', kind: 'archive', ends: ['zip', 'cbz'], mime: 'application/zip', about: 'Opens on any computer or phone' },
+  tgz: { label: 'TGZ', kind: 'archive', ends: ['tgz', 'gz'], mime: 'application/gzip', about: 'The same as tar.gz. For Linux and Mac' },
+  tar: { label: 'TAR', kind: 'archive', ends: ['tar'], mime: 'application/x-tar', about: 'Holds files together without making them smaller' },
+  sevenZip: { label: '7Z', kind: 'archive', ends: ['7z', 'cb7'], mime: 'application/x-7z-compressed', readOnly: true },
+  rar: { label: 'RAR', kind: 'archive', ends: ['rar', 'cbr'], mime: 'application/vnd.rar', readOnly: true },
+  xz: { label: 'XZ', kind: 'archive', ends: ['xz', 'txz'], mime: 'application/x-xz', readOnly: true },
+  bz2: { label: 'BZ2', kind: 'archive', ends: ['bz2', 'tbz2', 'tbz'], mime: 'application/x-bzip2', readOnly: true },
+  iso: { label: 'ISO', kind: 'archive', ends: ['iso'], mime: 'application/x-iso9660-image', readOnly: true },
+
+  woff2: { label: 'WOFF2', kind: 'font', ends: ['woff2'], mime: 'font/woff2', about: 'The smallest, for websites' },
+  woff: { label: 'WOFF', kind: 'font', ends: ['woff'], mime: 'font/woff', about: 'For websites that serve very old browsers' },
+  ttf: { label: 'TTF', kind: 'font', ends: ['ttf'], mime: 'font/ttf', about: 'To install on a computer. A font drawn the OTF way is saved as OTF' },
+  otf: { label: 'OTF', kind: 'font', ends: ['otf'], mime: 'font/otf', readOnly: true },
 } satisfies Record<string, Format>
 
 export type FormatId = keyof typeof FORMATS
@@ -107,4 +121,4 @@ export function targetsFor(kind: Kind, sources: FormatId[]): FormatId[][] {
 export const ACCEPT = IDS.flatMap((id) => formatOf(id).ends.map((end) => `.${end}`)).join()
 
 export const rename = (name: string, target: FormatId, number?: number) =>
-  `${name.replace(/\.[^.]+$/, '') || 'file'}${number ? `-${number}` : ''}.${formatOf(target).ends[0]}`
+  `${name.replace(/(\.tar)?\.[^.]+$/i, '') || 'file'}${number ? `-${number}` : ''}.${formatOf(target).ends[0]}`

@@ -23,7 +23,7 @@ type State = {
 }
 
 const SAVED = 'swap-choices'
-const TARGETS: State['targets'] = { image: 'jpg', video: 'mp4', audio: 'mp3', document: 'pdf', pdf: 'jpg', table: 'json', subtitles: 'srt' }
+const TARGETS: State['targets'] = { image: 'jpg', video: 'mp4', audio: 'mp3', document: 'pdf', pdf: 'jpg', archive: 'zip', font: 'woff2', table: 'json', subtitles: 'srt' }
 const SETTINGS: Settings = { quality: 85, side: 0, strip: false, lines: 0, videoQuality: 'same', gifWidth: 480, gifRate: 10, dpi: 150, bitrate: 192 }
 
 function remembered(): Pick<State, 'targets' | 'settings'> {
