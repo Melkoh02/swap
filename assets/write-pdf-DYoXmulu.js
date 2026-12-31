@@ -1,4 +1,4 @@
-import{o as e,t}from"./rolldown-runtime-DdVsUV2k.js";import{t as n}from"./plain-BP06Speh.js";import{t as r}from"./worker-CuYZu7Ad.js";var i=/* @__PURE__ */ t(((e,t,n)=>{var r;
+import{o as e,t}from"./rolldown-runtime-DdVsUV2k.js";import{t as n}from"./plain-BP06Speh.js";import{n as r}from"./worker-g9IXZ-pm.js";var i=/* @__PURE__ */ t(((e,t,n)=>{var r;
 /*! pdfmake v0.3.16, @license MIT, @link http://pdfmake.org */
 (function(n,i){if(typeof e==`object`&&typeof t==`object`)t.exports=i();else if(typeof r==`function`&&r.amd)r([],i);else{var a=i();for(var o in a)(typeof e==`object`?e:n)[o]=a[o]}})(Object(typeof self<`u`?self:n),()=>(()=>{
 // webpackBootstrap
