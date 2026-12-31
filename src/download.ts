@@ -24,6 +24,22 @@ export async function download(files: File[]) {
   }
 }
 
+/** One PDF with the pages of all of these. */
+export async function joinPdfs(files: File[]) {
+  try {
+    const { PDFDocument } = await import('pdf-lib')
+    const whole = await PDFDocument.create()
+    for (const file of files) {
+      const part = await PDFDocument.load(await file.arrayBuffer())
+      for (const page of await whole.copyPages(part, part.getPageIndices())) whole.addPage(page)
+    }
+    return new File([await whole.save() as Uint8Array<ArrayBuffer>], 'pictures.pdf', { type: 'application/pdf' })
+  } catch (error) {
+    console.warn('The PDFs could not be joined', error)
+    notify('The pictures could not be joined. Check your connection and try again, or download them one by one.')
+  }
+}
+
 /** Two photos called IMG_1 from different folders both have to fit in. */
 export function uniqueNames(names: string[]) {
   const used = new Set<string>()

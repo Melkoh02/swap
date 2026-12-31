@@ -10,6 +10,7 @@ const has = (target: FormatId, ...list: FormatId[]) => list.includes(target)
 /** Only the choices that matter for the format. */
 export function Options({ kind, target, choose }: Props) {
   const now = useSwap((s) => s.settings)
+  const several = useSwap((s) => s.items.filter((item) => item.kind === kind).length > 1)
   const picture = kind === 'image' && !has(target, 'mp4', 'webm')
   const film = kind === 'video' && has(target, 'mp4', 'webm', 'mov', 'mkv')
   if (kind === 'pdf' && target !== 'txt') {
@@ -32,6 +33,7 @@ export function Options({ kind, target, choose }: Props) {
       {picture && has(target, 'jpg', 'png', 'webp', 'avif', 'tiff', 'jxl') && (
         <Toggle label="Remove the place, date and camera" value={now.strip} onChange={(strip) => choose({ strip })} />
       )}
+      {picture && target === 'pdf' && several && <Toggle label="Join them into one PDF, in this order" value={now.join} onChange={(join) => choose({ join })} />}
       {film && <Choice label="Size" value={now.lines} options={[{ value: 0, label: 'Same' }, ...[1080, 720, 480].map((value) => ({ value, label: `${value}p` }))]} onChange={(lines) => choose({ lines })} />}
       {film && (
         <Choice
