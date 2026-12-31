@@ -39,7 +39,7 @@ function through(file: File, from: FormatId, to: FormatId, signal: AbortSignal, 
       end()
       reject(new Error('This file can’t be shown here.'))
     }
-    const settings = { ...useSwap.getState().settings, side: 1600, quality: 85, dpi: 96, strip: false }
+    const settings = { ...useSwap.getState().settings, side: 1600, most: 0, quality: 85, dpi: 96, strip: false }
     worker.postMessage({ file, from, to, settings, ...change } satisfies Job)
   })
 }

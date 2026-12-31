@@ -42,10 +42,32 @@ class Canvases {
   }
 }
 
+const LOCKED = 'This PDF is locked with a password. Save a copy without one first.'
+
+/** One PDF for each page. Those that will be joined stay whole until they are downloaded. */
+async function takeApart({ file, settings }: Job, tell: Tell): Promise<Result> {
+  const { PDFDocument, EncryptedPDFError } = await import('pdf-lib')
+  const whole = await PDFDocument.load(await file.arrayBuffer()).catch((error) => {
+    throw error instanceof EncryptedPDFError ? new Problem(LOCKED) : error
+  })
+  const count = whole.getPageCount()
+  if (settings.pages === 'join' || count === 1) return { files: [file] }
+  const files: File[] = []
+  for (let i = 0; i < count; i++) {
+    const one = await PDFDocument.create()
+    one.addPage((await one.copyPages(whole, [i]))[0])
+    files.push(new File([await one.save() as Uint8Array<ArrayBuffer>], rename(file.name, 'pdf', i + 1), { type: 'application/pdf' }))
+    tell({ type: 'progress', value: (i + 1) / count })
+  }
+  return { files }
+}
+
 /** Browsers refuse to draw much more than this at once. */
 const MOST_PIXELS = 100e6
 
-export async function convertPdf({ file, to, settings, limit = Infinity }: Job, tell: Tell): Promise<Result> {
+export async function convertPdf(job: Job, tell: Tell): Promise<Result> {
+  const { file, to, settings, limit = Infinity } = job
+  if (to === 'pdf') return takeApart(job, tell)
   const task = getDocument({
     data: new Uint8Array(await file.arrayBuffer()), BinaryDataFactory: Extras, CanvasFactory: Canvases, useWorkerFetch: false,
     // Letters are drawn as shapes, since fonts can't be added to a page from here.
@@ -55,7 +77,7 @@ export async function convertPdf({ file, to, settings, limit = Infinity }: Job, 
   try {
     pdf = await task.promise
   } catch (error) {
-    if ((error as Error).name === 'PasswordException') throw new Problem('This PDF is locked with a password. Save a copy without one first.')
+    if ((error as Error).name === 'PasswordException') throw new Problem(LOCKED)
     throw error
   }
   try {

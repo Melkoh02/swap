@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Kind } from './convert/formats'
-import { addFiles, useSwap } from './store'
+import { addFiles, notify, useSwap } from './store'
+import { filesIn } from './folders'
 import { Empty } from './ui/Empty'
 import { Group } from './ui/Group'
 import { Header } from './ui/Header'
 import { Notice } from './ui/Notice'
 import { Preview } from './ui/Preview'
 
+const TITLE = document.title
 const ORDER: Kind[] = ['image', 'video', 'audio', 'document', 'pdf', 'table', 'subtitles', 'archive', 'font']
 
 export function App() {
@@ -27,6 +29,13 @@ export function App() {
     return () => window.removeEventListener('beforeunload', ask)
   }, [running])
 
+  const done = items.filter((item) => item.status === 'done' || item.status === 'failed').length
+  useEffect(() => {
+    // So that one can do something else and still see how far it is.
+    if (running) document.title = `${done} of ${items.length} done | Swap`
+    else document.title = TITLE
+  }, [running, done, items.length])
+
   return (
     <div
       className="app"
@@ -41,7 +50,7 @@ export function App() {
       onDrop={(event) => {
         event.preventDefault()
         setOver(false)
-        addFiles([...event.dataTransfer.files])
+        filesIn(event.dataTransfer).then(addFiles, () => notify('This folder could not be read.'))
       }}
     >
       <Header />

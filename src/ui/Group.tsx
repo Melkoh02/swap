@@ -1,5 +1,5 @@
 import { FORMATS, formatOf, type FormatId, type Kind } from '../convert/formats'
-import { chooseSetting, chooseTarget, clearKind, targetsOf, useSwap } from '../store'
+import { chooseSetting, chooseTarget, clearKind, joins, targetsOf, useSwap } from '../store'
 import { Choice } from './controls'
 import { Options } from './Options'
 import { Row } from './Row'
@@ -21,6 +21,7 @@ export function Group({ kind }: { kind: Kind }) {
   const all = useSwap((s) => s.items)
   const target = useSwap((s) => s.targets[kind])
   const busy = useSwap((s) => s.running && s.items.some((item) => item.kind === kind && item.status !== 'done'))
+  const joined = useSwap((s) => joins(kind, s))
   const items = all.filter((item) => item.kind === kind)
   const groups = targetsOf(kind, all)
   const [one, many] = NAMES[kind]
@@ -40,11 +41,11 @@ export function Group({ kind }: { kind: Kind }) {
             onChange={(id) => chooseTarget(kind, id)}
           />
         ))}
-        <p className="about">{formatOf(target).about}.</p>
+        <p className="about">{kind === 'pdf' && target === 'pdf' ? 'Join several, or take one apart' : formatOf(target).about}.</p>
         <Options kind={kind} target={target} choose={(change) => chooseSetting(kind, change)} />
       </fieldset>
       <ul className="files">
-        {items.map((item) => <Row key={item.id} item={item} target={target} />)}
+        {items.map((item) => <Row key={item.id} item={item} target={target} movable={joined && items[0] !== item} />)}
       </ul>
     </section>
   )

@@ -12,7 +12,7 @@ Files never leave your device.
 | **Video** | MP4, WebM, MOV, MKV, TS | MP4, WebM, MOV, MKV, GIF, or only the sound |
 | **Sound** | MP3, M4A, WAV, OGG, FLAC, AAC | MP3, M4A, WAV, OGG, FLAC |
 | **Documents** | Word (docx), HTML, Markdown, EPUB, TXT | PDF and the same five |
-| **PDFs** | PDF | JPG or PNG pictures of the pages, or the text |
+| **PDFs** | PDF | One PDF of them all, one of each page, JPG or PNG pictures of the pages, or the text |
 | **Tables** | CSV, TSV, Excel (xlsx), JSON, YAML, XML | The same six |
 | **Subtitles** | SRT, VTT, ASS | The same three |
 | **Archives** | ZIP, 7Z, RAR, TAR, GZ, XZ, BZ2, ISO | ZIP, TGZ, TAR |
@@ -20,7 +20,9 @@ Files never leave your device.
 
 - A look at every result before you download it, and for pictures a comparison with the original
 - Many files at once, with one zip to download
-- Several pictures can become one PDF
+- Several pictures can become one PDF, several PDFs can be joined, and one can be taken apart into its pages
+- Pictures no bigger than a size you choose, for places that have a limit
+- Whole folders can be dropped
 - Moving GIF and WebP pictures stay moving, and can become MP4 or WebM
 - Quality and size, and photos can lose the place, date and camera they carry
 - A video that already fits the format is copied rather than made again, so nothing is lost

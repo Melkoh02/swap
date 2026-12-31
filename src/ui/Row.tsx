@@ -1,12 +1,12 @@
-import { Download, Eye, RotateCw, X } from 'lucide-react'
+import { ArrowUp, Download, Eye, RotateCw, X } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { formatOf, type FormatId } from '../convert/formats'
 import { download } from '../download'
 import { convertAll } from '../queue'
-import { openPreview, removeItem, updateItem, type Item } from '../store'
+import { moveUp, openPreview, removeItem, updateItem, type Item } from '../store'
 import { sizeText } from './size'
 
-export function Row({ item, target }: { item: Item; target: FormatId }) {
+export function Row({ item, target, movable }: { item: Item; target: FormatId; movable: boolean }) {
   const { id, file, status, progress, result } = item
   return (
     <li className="file" data-status={status}>
@@ -18,6 +18,7 @@ export function Row({ item, target }: { item: Item; target: FormatId }) {
         <b title={file.name}>{result?.files.length === 1 ? result.files[0].name : file.name}</b>
         <span role={status === 'failed' ? 'alert' : undefined}><Status item={item} /></span>
       </span>
+      {movable && <button type="button" className="tool quiet" title="Move up" aria-label={`Move ${file.name} up`} onClick={() => moveUp(id)}><ArrowUp /></button>}
       {status === 'failed' && <button type="button" className="tool" title="Try again" aria-label={`Try ${file.name} again`} onClick={() => { updateItem(id, { status: 'waiting', progress: 0, text: undefined }); convertAll() }}><RotateCw /></button>}
       {result && <span className="tool eye" aria-hidden="true"><Eye /></span>}
       {result && <button type="button" className="tool" title="Download" aria-label={`Download ${file.name} as ${formatOf(target).label}`} onClick={() => download(result.files)}><Download /></button>}

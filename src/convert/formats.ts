@@ -114,7 +114,7 @@ export function targetsFor(kind: Kind, sources: FormatId[]): FormatId[][] {
     return sources.length && sources.every((id) => MOVING.includes(id)) ? [pictures, ['mp4', 'webm']] : [pictures]
   }
   if (kind === 'document') return [['pdf', ...saved('document')]]
-  if (kind === 'pdf') return [['jpg', 'png', 'txt']]
+  if (kind === 'pdf') return [['pdf', 'jpg', 'png', 'txt']]
   return [saved(kind)]
 }
 
