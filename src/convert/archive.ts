@@ -4,7 +4,7 @@ import wasm from 'libarchive.js/src/webworker/wasm-gen/libarchive.wasm?url'
 import { formatOf, rename } from './formats'
 import { cleanPath, tarEnd, tarEntry } from './tar'
 import { sizeAfter } from './zip'
-import { Problem, type Job, type Result, type Tell } from './types'
+import { Problem, TABLE, type Job, type Result, type Tell } from './types'
 
 export type Entry = { path: string; folder: boolean; data: Uint8Array<ArrayBuffer>; date: Date }
 
@@ -93,6 +93,7 @@ function dateOf(memory: Uint32Array, entry: number, size: number) {
 }
 
 export async function convertArchive({ file, from, to }: Job, tell: Tell): Promise<Result> {
+  if (to === TABLE) return listArchive(file)
   if (from === to && !/\.cb.$/i.test(file.name)) return { files: [file] }
   tell({ type: 'step', text: 'Unpacking…' })
   const packer = to === 'zip' ? zipper() : tarrer()
@@ -122,6 +123,16 @@ export async function convertArchive({ file, from, to }: Job, tell: Tell): Promi
     files: [new File([blob], rename(file.name, to), { type: formatOf(to).mime })],
     note: skipped ? `${skipped === 1 ? 'One shortcut' : `${skipped} shortcuts`} inside could not come along` : undefined,
   }
+}
+
+/** What is inside, as a table. */
+async function listArchive(file: File): Promise<Result> {
+  const rows = [['Name', 'Bytes']]
+  for await (const entry of unpack(new Uint8Array(await file.arrayBuffer()))) {
+    if (entry && !entry.folder) rows.push([entry.path, String(entry.data.length)])
+  }
+  const quoted = (cell: string) => `"${cell.replace(/"/g, '""')}"`
+  return { files: [new File([rows.map((row) => row.map(quoted).join()).join('\r\n')], 'list.csv', { type: 'text/csv' })] }
 }
 
 /** Pressing these again only takes time. */

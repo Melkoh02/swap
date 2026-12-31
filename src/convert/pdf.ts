@@ -45,7 +45,7 @@ class Canvases {
 /** Browsers refuse to draw much more than this at once. */
 const MOST_PIXELS = 100e6
 
-export async function convertPdf({ file, to, settings }: Job, tell: Tell): Promise<Result> {
+export async function convertPdf({ file, to, settings, limit = Infinity }: Job, tell: Tell): Promise<Result> {
   const task = getDocument({
     data: new Uint8Array(await file.arrayBuffer()), BinaryDataFactory: Extras, CanvasFactory: Canvases, useWorkerFetch: false,
     // Letters are drawn as shapes, since fonts can't be added to a page from here.
@@ -59,7 +59,7 @@ export async function convertPdf({ file, to, settings }: Job, tell: Tell): Promi
     throw error
   }
   try {
-    const pages = Array.from({ length: pdf.numPages }, (_, i) => i + 1)
+    const pages = Array.from({ length: Math.min(pdf.numPages, limit) }, (_, i) => i + 1)
     if (to === 'txt') {
       const texts: string[] = []
       for (const number of pages) {

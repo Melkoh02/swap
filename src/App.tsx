@@ -5,12 +5,14 @@ import { Empty } from './ui/Empty'
 import { Group } from './ui/Group'
 import { Header } from './ui/Header'
 import { Notice } from './ui/Notice'
+import { Preview } from './ui/Preview'
 
 const ORDER: Kind[] = ['image', 'video', 'audio', 'document', 'pdf', 'table', 'subtitles', 'archive', 'font']
 
 export function App() {
   const items = useSwap((s) => s.items)
   const running = useSwap((s) => s.running)
+  const looking = useSwap((s) => !!s.preview)
   const [over, setOver] = useState(false)
 
   useEffect(() => {
@@ -46,7 +48,8 @@ export function App() {
       <main className="main">
         {items.length ? <div className="groups">{ORDER.filter((kind) => items.some((item) => item.kind === kind)).map((kind) => <Group key={kind} kind={kind} />)}</div> : <Empty />}
       </main>
-      <Notice />
+      <Preview />
+      {!looking && <Notice />}
     </div>
   )
 }
