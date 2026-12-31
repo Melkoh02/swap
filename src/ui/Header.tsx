@@ -1,8 +1,8 @@
 import { Download, MonitorDown, Plus } from 'lucide-react'
-import { download } from '../download'
+import { download, joinPdfs } from '../download'
 import { install, useInstall } from '../install'
 import { convertAll, stop } from '../queue'
-import { useSwap } from '../store'
+import { useSwap, type Item } from '../store'
 import { pickFiles } from './pickFiles'
 
 export function Header() {
@@ -23,10 +23,19 @@ export function Header() {
 function MainButton() {
   const items = useSwap((s) => s.items)
   const running = useSwap((s) => s.running)
+  const join = useSwap((s) => s.settings.join && s.targets.image === 'pdf')
   if (!items.length) return null
   if (running) return <button type="button" className="primary" onClick={stop}>Stop</button>
   const waiting = items.filter((item) => item.status === 'waiting').length
   if (waiting) return <button type="button" className="primary" onClick={convertAll}>{waiting === 1 ? 'Convert' : `Convert ${waiting} files`}</button>
-  const files = items.flatMap((item) => item.result?.files ?? [])
-  return <button type="button" className="primary" disabled={!files.length} onClick={() => download(files)}><Download />{files.length > 1 ? 'Download all' : 'Download'}</button>
+  const made = (some: Item[]) => some.flatMap((item) => item.result?.files ?? [])
+  const pages = join ? made(items.filter((item) => item.kind === 'image')) : []
+  const files = made(items)
+  const count = pages.length > 1 ? files.length - pages.length + 1 : files.length
+  const take = async () => {
+    if (pages.length < 2) return download(files)
+    const joined = await joinPdfs(pages)
+    if (joined) await download([joined, ...files.filter((file) => !pages.includes(file))])
+  }
+  return <button type="button" className="primary" disabled={!files.length} onClick={take}><Download />{count > 1 ? 'Download all' : 'Download'}</button>
 }

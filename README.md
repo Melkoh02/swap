@@ -19,6 +19,7 @@ Files never leave your device.
 | **Fonts** | TTF, OTF, WOFF, WOFF2 | WOFF2, WOFF, TTF (or OTF, when the font is drawn that way) |
 
 - Many files at once, with one zip to download
+- Several pictures can become one PDF
 - Moving GIF and WebP pictures stay moving, and can become MP4 or WebM
 - Quality and size, and photos can lose the place, date and camera they carry
 - A video that already fits the format is copied rather than made again, so nothing is lost
@@ -45,4 +46,4 @@ npm run dev
 | `src/ui` | The interface |
 | `src/queue.ts` | Hands files to the workers and stops them |
 
-Pictures go through [ImageMagick](https://github.com/dlemstra/magick-wasm), video and sound through [Mediabunny](https://mediabunny.dev) and the browser's own codecs. Documents are read with [mammoth](https://github.com/mwilliamson/mammoth.js) and [unified](https://unifiedjs.com), and written with [docx](https://docx.js.org) and [pdfmake](https://pdfmake.org). PDFs are read with [PDF.js](https://mozilla.github.io/pdf.js/), archives with [libarchive.js](https://github.com/nika-begiashvili/libarchivejs), and WOFF2 fonts with [woff2-encoder](https://github.com/itskyedo/woff2-encoder). Each engine is fetched the first time a file needs it: about 5.6 MB for pictures.
+Pictures go through [ImageMagick](https://github.com/dlemstra/magick-wasm), video and sound through [Mediabunny](https://mediabunny.dev) and the browser's own codecs. Documents are read with [mammoth](https://github.com/mwilliamson/mammoth.js) and [unified](https://unifiedjs.com), and written with [docx](https://docx.js.org) and [pdfmake](https://pdfmake.org). [pdf-lib](https://pdf-lib.js.org) joins pictures into one PDF. PDFs are read with [PDF.js](https://mozilla.github.io/pdf.js/), archives with [libarchive.js](https://github.com/nika-begiashvili/libarchivejs), and WOFF2 fonts with [woff2-encoder](https://github.com/itskyedo/woff2-encoder). Each engine is fetched the first time a file needs it: about 5.6 MB for pictures.

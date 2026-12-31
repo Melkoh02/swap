@@ -1,5 +1,6 @@
+import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
-import { zip } from '../download'
+import { joinPdfs, zip } from '../download'
 import { packWoff, unpackWoff } from './font'
 import { rename } from './formats'
 import { cleanPath, tarEntry } from './tar'
@@ -44,4 +45,15 @@ describe('fonts', () => {
     expect(woff.length).toBeLessThan(font.length)
     expect(unpackWoff(woff)).toEqual(font)
   })
+})
+
+it('joins PDFs in the order they are given', async () => {
+  const make = async (...widths: number[]) => {
+    const pdf = await PDFDocument.create()
+    widths.forEach((width) => pdf.addPage([width, 100]))
+    return new File([await pdf.save() as Uint8Array<ArrayBuffer>], 'a.pdf')
+  }
+  const joined = await joinPdfs([await make(10, 20), await make(30)])
+  const pages = (await PDFDocument.load(await joined!.arrayBuffer())).getPages()
+  expect(pages.map((page) => page.getWidth())).toEqual([10, 20, 30])
 })

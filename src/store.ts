@@ -24,7 +24,7 @@ type State = {
 
 const SAVED = 'swap-choices'
 const TARGETS: State['targets'] = { image: 'jpg', video: 'mp4', audio: 'mp3', document: 'pdf', pdf: 'jpg', archive: 'zip', font: 'woff2', table: 'json', subtitles: 'srt' }
-const SETTINGS: Settings = { quality: 85, side: 0, strip: false, lines: 0, videoQuality: 'same', gifWidth: 480, gifRate: 10, dpi: 150, bitrate: 192 }
+const SETTINGS: Settings = { quality: 85, side: 0, join: false, strip: false, lines: 0, videoQuality: 'same', gifWidth: 480, gifRate: 10, dpi: 150, bitrate: 192 }
 
 function remembered(): Pick<State, 'targets' | 'settings'> {
   try {
@@ -96,7 +96,7 @@ export function chooseTarget(kind: Kind, target: FormatId) {
   if (get().targets[kind] !== target) set({ targets: { ...get().targets, [kind]: target }, items: startOver([kind]) })
 }
 
-export const chooseSetting = (kind: Kind, change: Partial<Settings>) => set({ settings: { ...get().settings, ...change }, items: startOver(
+export const chooseSetting = (kind: Kind, change: Partial<Settings>) => set({ settings: { ...get().settings, ...change }, items: 'join' in change ? get().items : startOver(
   // The sound of a video and a sound file share the same choice.
   'bitrate' in change ? ['audio', 'video'] : [kind],
 ) })
