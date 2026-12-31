@@ -6,7 +6,7 @@ import { Group } from './ui/Group'
 import { Header } from './ui/Header'
 import { Notice } from './ui/Notice'
 
-const ORDER: Kind[] = ['image', 'video', 'audio', 'document', 'pdf', 'table', 'subtitles']
+const ORDER: Kind[] = ['image', 'video', 'audio', 'document', 'pdf', 'table', 'subtitles', 'archive', 'font']
 
 export function App() {
   const items = useSwap((s) => s.items)

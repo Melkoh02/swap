@@ -1,4 +1,5 @@
 import { Zip, ZipPassThrough } from 'fflate'
+import { sizeAfter } from './convert/zip'
 import { notify } from './store'
 
 function save(blob: Blob, name: string) {
@@ -47,7 +48,7 @@ export async function zip(files: File[]) {
   })
   for (const [i, file] of files.entries()) {
     const entry = new ZipPassThrough(names[i])
-    archive.add(entry)
+    archive.add(sizeAfter(entry))
     const reader = file.stream().getReader()
     for (let next = await reader.read(); !next.done; next = await reader.read()) {
       entry.push(next.value)

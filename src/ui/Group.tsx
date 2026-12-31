@@ -12,6 +12,8 @@ const NAMES: Record<Kind, [string, string]> = {
   pdf: ['PDF', 'PDFs'],
   table: ['table', 'tables'],
   subtitles: ['subtitle file', 'subtitle files'],
+  archive: ['archive', 'archives'],
+  font: ['font', 'fonts'],
 }
 
 /** All files of one kind. They are converted to the same format. */

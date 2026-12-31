@@ -24,6 +24,8 @@
 [data-kind='subtitles'] { --kind: #c3a6f2; }
 [data-kind='document'] { --kind: #6fd0d6; }
 [data-kind='pdf'] { --kind: #ee8597; }
+[data-kind='archive'] { --kind: #d8b48c; }
+[data-kind='font'] { --kind: #bfd06c; }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root { height: 100%; }
@@ -79,6 +81,7 @@ svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
   font-weight: 700;
   backface-visibility: hidden;
 }
+.file .tile i[data-long] { font-size: 11px; }
 .tile i:last-child { background: var(--kind); color: #141414; transform: rotateY(-180deg); }
 [data-status='done'] > .tile i:first-child { transform: rotateY(180deg); }
 [data-status='done'] > .tile i:last-child { transform: none; }
@@ -118,7 +121,7 @@ svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
 [data-big='true'] .choice button { min-height: 38px; font-weight: 550; }
 [data-big='true'] .choice button[aria-pressed='true'] { color: #141414; font-weight: 700; }
 [data-big='true'] .glide { background: var(--kind); }
-[data-kind]:is([data-kind='table'], [data-kind='subtitles'], [data-kind='document'], [data-kind='pdf']) [data-big='true'] .choice { grid-template-columns: repeat(3, 1fr); }
+[data-kind]:is([data-kind='table'], [data-kind='subtitles'], [data-kind='document'], [data-kind='pdf'], [data-kind='archive'], [data-kind='font']) [data-big='true'] .choice { grid-template-columns: repeat(3, 1fr); }
 
 .slider { display: grid; grid-template-columns: 1fr auto; gap: 2px; }
 .slider input { grid-column: 1 / -1; }
@@ -162,7 +165,7 @@ input[type='range']::-moz-range-thumb { width: 15px; height: 15px; border: 0; bo
   .header .tool { height: 42px; }
   .header .primary { height: 42px; padding: 0 14px; }
   .empty strong { font-size: 21px; }
-  .samples { max-width: 280px; }
+  .samples { max-width: 340px; column-gap: 16px; }
   /* With files here there is only room for what to do with them. */
   .header .install:has(~ .primary) { display: none; }
 }
@@ -191,6 +194,8 @@ input[type='range']::-moz-range-thumb { width: 15px; height: 15px; border: 0; bo
   .samples > span:nth-child(4) { --at: 1.4s; }
   .samples > span:nth-child(5) { --at: 1.6s; }
   .samples > span:nth-child(6) { --at: 1.8s; }
+  .samples > span:nth-child(7) { --at: 2s; }
+  .samples > span:nth-child(8) { --at: 2.2s; }
   .notice p { animation: drop .45s var(--spring); }
   .notice p[data-closing='true'] { animation: lift .14s ease-in forwards; }
 }

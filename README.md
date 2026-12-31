@@ -1,6 +1,6 @@
 # Swap
 
-A file converter that runs in the browser, at [swap.melkoh.dev](https://swap.melkoh.dev). Drop pictures, video, sound, documents, tables or subtitles, choose a format and take the results. The sibling of [Snip](https://github.com/Melkoh02/video-editor) and [Snap](https://github.com/Melkoh02/snap), with the same look.
+A file converter that runs in the browser, at [swap.melkoh.dev](https://swap.melkoh.dev). Drop pictures, video, sound, documents, tables, subtitles, archives or fonts, choose a format and take the results. The sibling of [Snip](https://github.com/Melkoh02/video-editor) and [Snap](https://github.com/Melkoh02/snap), with the same look.
 
 Files never leave your device.
 
@@ -15,6 +15,8 @@ Files never leave your device.
 | **PDFs** | PDF | JPG or PNG pictures of the pages, or the text |
 | **Tables** | CSV, TSV, Excel (xlsx), JSON, YAML, XML | The same six |
 | **Subtitles** | SRT, VTT, ASS | The same three |
+| **Archives** | ZIP, 7Z, RAR, TAR, GZ, XZ, BZ2, ISO | ZIP, TGZ, TAR |
+| **Fonts** | TTF, OTF, WOFF, WOFF2 | WOFF2, WOFF, TTF (or OTF, when the font is drawn that way) |
 
 - Many files at once, with one zip to download
 - Moving GIF and WebP pictures stay moving, and can become MP4 or WebM
@@ -23,6 +25,8 @@ Files never leave your device.
 - Install it as an app. Converters you have used also work without a connection
 
 Documents keep their words, headings, lists, tables, links and pictures, not their exact layout, fonts or colours. PDFs made from them can hold Latin, Greek and Cyrillic letters. Pictures a document only links to are left out rather than fetched.
+
+Archives keep names, folders and dates. Those locked with a password don't open, and shortcuts inside (symbolic links) are left out.
 
 What a browser can do with video depends on its own codecs. HEVC video, for example, only opens where the device can play it.
 
@@ -41,4 +45,4 @@ npm run dev
 | `src/ui` | The interface |
 | `src/queue.ts` | Hands files to the workers and stops them |
 
-Pictures go through [ImageMagick](https://github.com/dlemstra/magick-wasm), video and sound through [Mediabunny](https://mediabunny.dev) and the browser's own codecs. Documents are read with [mammoth](https://github.com/mwilliamson/mammoth.js) and [unified](https://unifiedjs.com), and written with [docx](https://docx.js.org) and [pdfmake](https://pdfmake.org). PDFs are read with [PDF.js](https://mozilla.github.io/pdf.js/). Each engine is fetched the first time a file needs it: about 5.6 MB for pictures.
+Pictures go through [ImageMagick](https://github.com/dlemstra/magick-wasm), video and sound through [Mediabunny](https://mediabunny.dev) and the browser's own codecs. Documents are read with [mammoth](https://github.com/mwilliamson/mammoth.js) and [unified](https://unifiedjs.com), and written with [docx](https://docx.js.org) and [pdfmake](https://pdfmake.org). PDFs are read with [PDF.js](https://mozilla.github.io/pdf.js/), archives with [libarchive.js](https://github.com/nika-begiashvili/libarchivejs), and WOFF2 fonts with [woff2-encoder](https://github.com/itskyedo/woff2-encoder). Each engine is fetched the first time a file needs it: about 5.6 MB for pictures.

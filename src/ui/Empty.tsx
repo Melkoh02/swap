@@ -8,6 +8,8 @@ const KINDS: { kind: Kind; from: string; to: string; text: string }[] = [
   { kind: 'document', from: 'Word', to: 'PDF', text: 'Documents' },
   { kind: 'table', from: 'CSV', to: 'JSON', text: 'Tables' },
   { kind: 'subtitles', from: 'SRT', to: 'VTT', text: 'Subtitles' },
+  { kind: 'archive', from: 'RAR', to: 'ZIP', text: 'Archives' },
+  { kind: 'font', from: 'TTF', to: 'WOFF2', text: 'Fonts' },
 ]
 
 export function Empty() {
