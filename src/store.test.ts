@@ -27,7 +27,14 @@ it('drops video as a choice once a still picture joins', () => {
 })
 
 it('says which file it can’t open', () => {
-  addFiles([file('a.docx')])
+  addFiles([file('a.exe')])
   expect(items()).toEqual([])
-  expect(useSwap.getState().notice).toContain('a.docx')
+  expect(useSwap.getState().notice).toContain('a.exe')
+})
+
+it('keeps what is done when pictures are to be joined', () => {
+  addFiles([file('a.jpg'), file('b.jpg')])
+  items().forEach(({ id }) => updateItem(id, { status: 'done' }))
+  chooseSetting('image', { join: true })
+  expect(items().every((item) => item.status === 'done')).toBe(true)
 })

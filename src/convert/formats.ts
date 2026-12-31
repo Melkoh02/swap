@@ -1,4 +1,4 @@
-export type Kind = 'image' | 'video' | 'audio' | 'table' | 'subtitles'
+export type Kind = 'image' | 'video' | 'audio' | 'document' | 'pdf' | 'table' | 'subtitles' | 'archive' | 'font'
 
 export type Format = {
   /** Shown to people, and short enough for a file's tile. */
@@ -29,7 +29,7 @@ export const FORMATS = {
   tiff: image('TIFF', ['tiff', 'tif'], 'image/tiff', 'TIFF', 'Exact, for print and archives. Large files'),
   ico: image('ICO', ['ico', 'cur'], 'image/x-icon', 'ICO', 'A website or Windows icon, in six sizes up to 256'),
   jxl: image('JXL', ['jxl'], 'image/jxl', 'JXL', 'Small and sharp, but few programs open it yet'),
-  pdf: { label: 'PDF', kind: 'image', ends: ['pdf'], mime: 'application/pdf', magick: 'PDF', about: 'One document for each picture' },
+  pdf: { label: 'PDF', kind: 'pdf', ends: ['pdf'], mime: 'application/pdf', magick: 'PDF', about: 'Looks the same everywhere, on screen and in print' },
   // The page draws these as PNG first, since only a browser does it well.
   svg: image('SVG', ['svg'], 'image/svg+xml', 'PNG'),
   heic: image('HEIC', ['heic', 'heif', 'hif'], 'image/heic', 'HEIC'),
@@ -59,6 +59,12 @@ export const FORMATS = {
   flac: { label: 'FLAC', kind: 'audio', ends: ['flac'], mime: 'audio/flac', about: 'Exact, at about half the size of WAV' },
   aac: { label: 'AAC', kind: 'audio', ends: ['aac'], mime: 'audio/aac', readOnly: true },
 
+  docx: { label: 'Word', kind: 'document', ends: ['docx'], mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', about: 'For Word, Pages or Google Docs' },
+  html: { label: 'HTML', kind: 'document', ends: ['html', 'htm', 'xhtml'], mime: 'text/html', about: 'A web page in one file' },
+  md: { label: 'MD', kind: 'document', ends: ['md', 'markdown'], mime: 'text/markdown', about: 'Markdown: plain text with simple marks for headings and lists' },
+  epub: { label: 'EPUB', kind: 'document', ends: ['epub'], mime: 'application/epub+zip', about: 'A book for e-readers' },
+  txt: { label: 'TXT', kind: 'document', ends: ['txt', 'text'], mime: 'text/plain', about: 'Only the text' },
+
   csv: { label: 'CSV', kind: 'table', ends: ['csv'], mime: 'text/csv', about: 'A plain table that any program opens' },
   tsv: { label: 'TSV', kind: 'table', ends: ['tsv', 'tab'], mime: 'text/tab-separated-values', about: 'Like CSV, with tabs in place of commas' },
   xlsx: { label: 'Excel', kind: 'table', ends: ['xlsx'], mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', about: 'A spreadsheet, for Excel, Sheets or Numbers' },
@@ -69,6 +75,20 @@ export const FORMATS = {
   srt: { label: 'SRT', kind: 'subtitles', ends: ['srt'], mime: 'application/x-subrip', about: 'Works in almost every player' },
   vtt: { label: 'VTT', kind: 'subtitles', ends: ['vtt'], mime: 'text/vtt', about: 'For video on websites' },
   ass: { label: 'ASS', kind: 'subtitles', ends: ['ass', 'ssa'], mime: 'text/x-ssa', about: 'For styling in a subtitle editor' },
+
+  zip: { label: 'ZIP', kind: 'archive', ends: ['zip', 'cbz'], mime: 'application/zip', about: 'Opens on any computer or phone' },
+  tgz: { label: 'TGZ', kind: 'archive', ends: ['tgz', 'gz'], mime: 'application/gzip', about: 'The same as tar.gz. For Linux and Mac' },
+  tar: { label: 'TAR', kind: 'archive', ends: ['tar'], mime: 'application/x-tar', about: 'Holds files together without making them smaller' },
+  sevenZip: { label: '7Z', kind: 'archive', ends: ['7z', 'cb7'], mime: 'application/x-7z-compressed', readOnly: true },
+  rar: { label: 'RAR', kind: 'archive', ends: ['rar', 'cbr'], mime: 'application/vnd.rar', readOnly: true },
+  xz: { label: 'XZ', kind: 'archive', ends: ['xz', 'txz'], mime: 'application/x-xz', readOnly: true },
+  bz2: { label: 'BZ2', kind: 'archive', ends: ['bz2', 'tbz2', 'tbz'], mime: 'application/x-bzip2', readOnly: true },
+  iso: { label: 'ISO', kind: 'archive', ends: ['iso'], mime: 'application/x-iso9660-image', readOnly: true },
+
+  woff2: { label: 'WOFF2', kind: 'font', ends: ['woff2'], mime: 'font/woff2', about: 'The smallest, for websites' },
+  woff: { label: 'WOFF', kind: 'font', ends: ['woff'], mime: 'font/woff', about: 'For websites that serve very old browsers' },
+  ttf: { label: 'TTF', kind: 'font', ends: ['ttf'], mime: 'font/ttf', about: 'To install on a computer. A font drawn the OTF way is saved as OTF' },
+  otf: { label: 'OTF', kind: 'font', ends: ['otf'], mime: 'font/otf', readOnly: true },
 } satisfies Record<string, Format>
 
 export type FormatId = keyof typeof FORMATS
@@ -79,9 +99,7 @@ const IDS = Object.keys(FORMATS) as FormatId[]
 /** What a file is, from its name or else from what the browser says about it. */
 export function detect(name: string, mime = ''): FormatId | null {
   const end = /\.([^.]+)$/.exec(name)?.[1].toLowerCase()
-  const known = IDS.find((id) => end && formatOf(id).ends.includes(end)) ?? IDS.find((id) => mime && formatOf(id).mime === mime.split(';')[0])
-  // PDFs can only be made here, not opened.
-  return known === 'pdf' ? null : (known ?? null)
+  return IDS.find((id) => end && formatOf(id).ends.includes(end)) ?? IDS.find((id) => mime && formatOf(id).mime === mime.split(';')[0]) ?? null
 }
 
 const saved = (kind: Kind) => IDS.filter((id) => formatOf(id).kind === kind && !formatOf(id).readOnly)
@@ -91,11 +109,16 @@ const MOVING: FormatId[] = ['gif', 'webp']
 /** What files of one kind can all become, in groups. */
 export function targetsFor(kind: Kind, sources: FormatId[]): FormatId[][] {
   if (kind === 'video') return [[...saved('video'), 'gif'], SOUND]
-  if (kind === 'image' && sources.length && sources.every((id) => MOVING.includes(id))) return [saved('image'), ['mp4', 'webm']]
+  if (kind === 'image') {
+    const pictures: FormatId[] = [...saved('image'), 'pdf']
+    return sources.length && sources.every((id) => MOVING.includes(id)) ? [pictures, ['mp4', 'webm']] : [pictures]
+  }
+  if (kind === 'document') return [['pdf', ...saved('document')]]
+  if (kind === 'pdf') return [['jpg', 'png', 'txt']]
   return [saved(kind)]
 }
 
-export const ACCEPT = IDS.filter((id) => id !== 'pdf').flatMap((id) => formatOf(id).ends.map((end) => `.${end}`)).join()
+export const ACCEPT = IDS.flatMap((id) => formatOf(id).ends.map((end) => `.${end}`)).join()
 
 export const rename = (name: string, target: FormatId, number?: number) =>
-  `${name.replace(/\.[^.]+$/, '') || 'file'}${number ? `-${number}` : ''}.${formatOf(target).ends[0]}`
+  `${name.replace(/(\.tar)?\.[^.]+$/i, '') || 'file'}${number ? `-${number}` : ''}.${formatOf(target).ends[0]}`

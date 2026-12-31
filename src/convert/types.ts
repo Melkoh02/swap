@@ -6,6 +6,8 @@ export type Settings = {
   quality: number
   /** Longest side of a picture in pixels, or 0 to keep it. */
   side: number
+  /** Put all pictures in one PDF when they are downloaded. */
+  join: boolean
   /** Leave out where and when a photo was taken, and with what. */
   strip: boolean
   /** Shorter side of a video in pixels, or 0 to keep it. */
@@ -13,6 +15,8 @@ export type Settings = {
   videoQuality: 'same' | 'high' | 'medium' | 'low'
   gifWidth: number
   gifRate: number
+  /** Pages of a PDF, in dots an inch. */
+  dpi: number
   /** Kilobits a second. */
   bitrate: number
 }

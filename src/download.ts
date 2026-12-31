@@ -1,4 +1,5 @@
 import { Zip, ZipPassThrough } from 'fflate'
+import { sizeAfter } from './convert/zip'
 import { notify } from './store'
 
 function save(blob: Blob, name: string) {
@@ -20,6 +21,22 @@ export async function download(files: File[]) {
   } catch (error) {
     console.warn('The zip could not be made', error)
     notify('The zip file could not be made. Download the files one by one.')
+  }
+}
+
+/** One PDF with the pages of all of these. */
+export async function joinPdfs(files: File[]) {
+  try {
+    const { PDFDocument } = await import('pdf-lib')
+    const whole = await PDFDocument.create()
+    for (const file of files) {
+      const part = await PDFDocument.load(await file.arrayBuffer())
+      for (const page of await whole.copyPages(part, part.getPageIndices())) whole.addPage(page)
+    }
+    return new File([await whole.save() as Uint8Array<ArrayBuffer>], 'pictures.pdf', { type: 'application/pdf' })
+  } catch (error) {
+    console.warn('The PDFs could not be joined', error)
+    notify('The pictures could not be joined. Check your connection and try again, or download them one by one.')
   }
 }
 
@@ -47,7 +64,7 @@ export async function zip(files: File[]) {
   })
   for (const [i, file] of files.entries()) {
     const entry = new ZipPassThrough(names[i])
-    archive.add(entry)
+    archive.add(sizeAfter(entry))
     const reader = file.stream().getReader()
     for (let next = await reader.read(); !next.done; next = await reader.read()) {
       entry.push(next.value)
