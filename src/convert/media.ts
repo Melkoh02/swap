@@ -23,7 +23,8 @@ const OUTPUT: Partial<Record<FormatId, { format: () => OutputFormat; video?: Vid
 }
 
 export async function convertMedia({ file, from, to, settings }: Job, tell: Tell): Promise<Result> {
-  using input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS })
+  const source = from === 'aiff' ? (await import('./aiff')).aiffToWav(new Uint8Array(await file.arrayBuffer())) : file
+  using input = new Input({ source: new BlobSource(source), formats: ALL_FORMATS })
   const picture = await input.getPrimaryVideoTrack()
   const sound = await input.getPrimaryAudioTrack()
   const onlySound = formatOf(to).kind === 'audio'

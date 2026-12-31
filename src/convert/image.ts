@@ -3,12 +3,14 @@ import {
   type IMagickImage, type IMagickImageCollection,
 } from '@imagemagick/magick-wasm'
 import wasm from '@imagemagick/magick-wasm/magick.wasm?url'
-import { formatOf, rename, type FormatId } from './formats'
+import { formatOf, RAW, rename, type FormatId } from './formats'
 import { Problem, type Job, type Result, type Settings, type Tell } from './types'
 
 /** These can't be told apart by their first bytes, or look like a plain TIFF. */
-const NEEDS_NAME: FormatId[] = ['tga', 'ico', 'cr2', 'cr3', 'nef', 'arw', 'dng', 'raf', 'orf', 'rw2']
+const NEEDS_NAME: FormatId[] = ['tga', 'ico', ...RAW]
 const NO_CLEAR_AREAS: FormatId[] = ['jpg', 'pdf']
+/** These keep light as it is measured, not as it is seen. */
+const LINEAR: FormatId[] = ['exr', 'hdr']
 const MOVES: FormatId[] = ['gif', 'webp']
 
 let ready: Promise<void> | undefined
@@ -29,10 +31,20 @@ export async function convertImage({ file, from, to, settings }: Job, tell: Tell
 
   return ImageMagick.readCollection(bytes, reading, async (images): Promise<Result> => {
     if (!images.length) throw new Error('No picture in the file')
+    if (LINEAR.includes(from)) {
+      for (const image of images) {
+        // Going there and back also corrects what the file says about its brightness.
+        image.colorSpace = ColorSpace.RGB
+        image.colorSpace = ColorSpace.sRGB
+      }
+    }
     const save = (data: Uint8Array, number?: number) => new File([data.slice()], rename(file.name, to, number), { type: formatOf(to).mime })
 
     if (MOVES.includes(from) && images.length > 1) {
-      if (MOVES.includes(to)) return { files: [writeMoving(images, to, settings, save)] }
+      if (MOVES.includes(to)) {
+        const moving = writeMoving(images, to, settings, save)
+        return { files: [moving], note: to === 'webp' && settings.most && moving.size > settings.most ? 'Bigger than you asked, since it moves' : undefined }
+      }
       if (to === 'mp4' || to === 'webm') {
         images.coalesce()
         const { filmFrames } = await import('./media')
@@ -57,7 +69,35 @@ export async function convertImage({ file, from, to, settings }: Job, tell: Tell
 
 function writeOne(image: IMagickImage, to: FormatId, settings: Settings, save: (data: Uint8Array) => File) {
   prepare(image, to, settings)
-  return image.write(formatOf(to).magick as MagickFormat, save)
+  const write = () => image.write(formatOf(to).magick as MagickFormat, save)
+  const file = write()
+  return settings.most && file.size > settings.most && (to === 'jpg' || to === 'webp') ? squeeze(image, settings, write) : file
+}
+
+/** Below this it is better to have fewer pixels. */
+const LEAST_QUALITY = 40
+
+/** The best quality that fits. If none does, the picture gets smaller too. */
+function squeeze(image: IMagickImage, { quality, most }: Settings, write: () => File) {
+  for (let turn = 0; ; turn++) {
+    let low = Math.min(LEAST_QUALITY, quality)
+    image.quality = low
+    let best = write()
+    if (best.size > most && turn < 6 && Math.min(image.width, image.height) > 16) {
+      shrink(image, Math.floor(Math.max(image.width, image.height) * Math.min(0.9, Math.sqrt(most / best.size) * 0.97)))
+      continue
+    }
+    if (best.size > most) throw new Problem('This picture can’t be made that small. Choose a bigger size.')
+    let high = quality
+    while (high - low > 3) {
+      const middle = Math.round((low + high) / 2)
+      image.quality = middle
+      const next = write()
+      if (next.size <= most) [low, best] = [middle, next]
+      else high = middle
+    }
+    return best
+  }
 }
 
 function writeMoving(images: IMagickImageCollection, to: FormatId, settings: Settings, save: (data: Uint8Array) => File) {

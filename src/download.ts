@@ -25,7 +25,7 @@ export async function download(files: File[]) {
 }
 
 /** One PDF with the pages of all of these. */
-export async function joinPdfs(files: File[]) {
+export async function joinPdfs(files: File[], name: string) {
   try {
     const { PDFDocument } = await import('pdf-lib')
     const whole = await PDFDocument.create()
@@ -33,10 +33,10 @@ export async function joinPdfs(files: File[]) {
       const part = await PDFDocument.load(await file.arrayBuffer())
       for (const page of await whole.copyPages(part, part.getPageIndices())) whole.addPage(page)
     }
-    return new File([await whole.save() as Uint8Array<ArrayBuffer>], 'pictures.pdf', { type: 'application/pdf' })
+    return new File([await whole.save() as Uint8Array<ArrayBuffer>], name, { type: 'application/pdf' })
   } catch (error) {
     console.warn('The PDFs could not be joined', error)
-    notify('The pictures could not be joined. Check your connection and try again, or download them one by one.')
+    notify('These could not be joined into one PDF. Check your connection and try again, or download them one by one.')
   }
 }
 
