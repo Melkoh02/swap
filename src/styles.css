@@ -81,6 +81,7 @@ svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
   font-weight: 700;
   backface-visibility: hidden;
 }
+.file .tile i[data-long] { font-size: 11px; }
 .tile i:last-child { background: var(--kind); color: #141414; transform: rotateY(-180deg); }
 [data-status='done'] > .tile i:first-child { transform: rotateY(180deg); }
 [data-status='done'] > .tile i:last-child { transform: none; }

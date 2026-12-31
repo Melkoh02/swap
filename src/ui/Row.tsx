@@ -11,8 +11,7 @@ export function Row({ item, target }: { item: Item; target: FormatId }) {
   return (
     <li className="file" data-status={status}>
       <span className="tile" aria-hidden="true">
-        <i>{formatOf(item.from).label}</i>
-        <i>{formatOf(target).label}</i>
+        {[item.from, target].map((id, side) => <i key={side} data-long={formatOf(id).label.length > 4 || undefined}>{formatOf(id).label}</i>)}
       </span>
       <span className="what">
         <b title={file.name}>{result?.files.length === 1 ? result.files[0].name : file.name}</b>
