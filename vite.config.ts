@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defaultClientConditions, defineConfig, type Plugin } from 'vite'
 
 /** Files over this many bytes are only kept once they have been used. */
 const LARGE = 300_000
+/** What only some PDFs need. There are many of these. */
+const FOR_PDF = /\.(bcmap|pfb|ttf|wasm)$/
 
 /** Writes sw.js with the list of built files, so the app opens without a connection. */
 function offline(): Plugin {
@@ -14,7 +16,7 @@ function offline(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const built = Object.values(bundle).filter((file) => file.fileName !== 'index.html')
-      const large = built.filter((file) => (file.type === 'asset' ? file.source : file.code).length > LARGE && !/assets\/index/.test(file.fileName)).map((file) => file.fileName).sort()
+      const large = built.filter((file) => (FOR_PDF.test(file.fileName) || (file.type === 'asset' ? file.source : file.code).length > LARGE) && !/assets\/index/.test(file.fileName)).map((file) => file.fileName).sort()
       const files = [...built.map((file) => file.fileName).filter((file) => !large.includes(file)), ...readdirSync('public')].sort()
       const worker = readFileSync('src/service-worker.js', 'utf8')
       const hash = createHash('sha256').update(worker).update(files.join()).update(large.join())
@@ -35,6 +37,9 @@ function offline(): Plugin {
 export default defineConfig({
   plugins: [react(), offline()],
   base: './',
+  // The converters run in a worker, where there is no page to use.
+  resolve: { conditions: ['worker', ...defaultClientConditions] },
+  build: { assetsInlineLimit: (file) => (FOR_PDF.test(file) ? false : undefined) },
   // The worker fetches each engine when it is needed.
   worker: { format: 'es' },
 })

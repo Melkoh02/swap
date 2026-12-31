@@ -9,6 +9,8 @@ async function convert(job: Job, tell: Tell): Promise<Result> {
     case 'image': return (await import('./image')).convertImage(job, tell)
     case 'video':
     case 'audio': return (await import('./media')).convertMedia(job, tell)
+    case 'document': return (await import('./document')).convertDocument(job, tell)
+    case 'pdf': return (await import('./pdf')).convertPdf(job, tell)
     case 'table': return (await import('./table')).convertTable(job)
     case 'subtitles': return (await import('./subtitles')).convertSubtitles(job)
   }

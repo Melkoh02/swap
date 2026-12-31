@@ -1,6 +1,6 @@
 # Swap
 
-A file converter that runs in the browser, at [swap.melkoh.dev](https://swap.melkoh.dev). Drop pictures, video, sound, tables or subtitles, choose a format and take the results. The sibling of [Snip](https://github.com/Melkoh02/video-editor) and [Snap](https://github.com/Melkoh02/snap), with the same look.
+A file converter that runs in the browser, at [swap.melkoh.dev](https://swap.melkoh.dev). Drop pictures, video, sound, documents, tables or subtitles, choose a format and take the results. The sibling of [Snip](https://github.com/Melkoh02/video-editor) and [Snap](https://github.com/Melkoh02/snap), with the same look.
 
 Files never leave your device.
 
@@ -11,6 +11,8 @@ Files never leave your device.
 | **Pictures** | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, SVG, HEIC, PSD, TGA, JP2, QOI, and camera RAW: CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, PDF |
 | **Video** | MP4, WebM, MOV, MKV, TS | MP4, WebM, MOV, MKV, GIF, or only the sound |
 | **Sound** | MP3, M4A, WAV, OGG, FLAC, AAC | MP3, M4A, WAV, OGG, FLAC |
+| **Documents** | Word (docx), HTML, Markdown, EPUB, TXT | PDF and the same five |
+| **PDFs** | PDF | JPG or PNG pictures of the pages, or the text |
 | **Tables** | CSV, TSV, Excel (xlsx), JSON, YAML, XML | The same six |
 | **Subtitles** | SRT, VTT, ASS | The same three |
 
@@ -19,6 +21,8 @@ Files never leave your device.
 - Quality and size, and photos can lose the place, date and camera they carry
 - A video that already fits the format is copied rather than made again, so nothing is lost
 - Install it as an app. Converters you have used also work without a connection
+
+Documents keep their words, headings, lists, tables, links and pictures, not their exact layout, fonts or colours. PDFs made from them can hold Latin, Greek and Cyrillic letters. Pictures a document only links to are left out rather than fetched.
 
 What a browser can do with video depends on its own codecs. HEVC video, for example, only opens where the device can play it.
 
@@ -37,4 +41,4 @@ npm run dev
 | `src/ui` | The interface |
 | `src/queue.ts` | Hands files to the workers and stops them |
 
-Pictures go through [ImageMagick](https://github.com/dlemstra/magick-wasm), video and sound through [Mediabunny](https://mediabunny.dev) and the browser's own codecs. Each engine is fetched the first time a file needs it: about 5.6 MB for pictures.
+Pictures go through [ImageMagick](https://github.com/dlemstra/magick-wasm), video and sound through [Mediabunny](https://mediabunny.dev) and the browser's own codecs. Documents are read with [mammoth](https://github.com/mwilliamson/mammoth.js) and [unified](https://unifiedjs.com), and written with [docx](https://docx.js.org) and [pdfmake](https://pdfmake.org). PDFs are read with [PDF.js](https://mozilla.github.io/pdf.js/). Each engine is fetched the first time a file needs it: about 5.6 MB for pictures.
