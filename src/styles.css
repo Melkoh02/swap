@@ -122,9 +122,8 @@ svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
 [data-big='true'] .choice button { min-height: 38px; font-weight: 550; }
 [data-big='true'] .choice button[aria-pressed='true'] { color: #141414; font-weight: 700; }
 [data-big='true'] .glide { background: var(--kind); }
-[data-kind]:is([data-kind='table'], [data-kind='subtitles'], [data-kind='document'], [data-kind='archive'], [data-kind='font']) [data-big='true'] .choice { grid-template-columns: repeat(3, 1fr); }
-
-[data-kind='pdf'] [data-big='true'] .choice { grid-template-columns: repeat(4, 1fr); }
+[data-kind]:is([data-kind='document'], [data-kind='archive'], [data-kind='font']) [data-big='true'] .choice { grid-template-columns: repeat(3, 1fr); }
+[data-kind]:is([data-kind='pdf'], [data-kind='table']) [data-big='true'] .choice { grid-template-columns: repeat(4, 1fr); }
 
 .slider { display: grid; grid-template-columns: 1fr auto; gap: 2px; }
 .slider input { grid-column: 1 / -1; }

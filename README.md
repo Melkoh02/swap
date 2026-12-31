@@ -8,15 +8,15 @@ Files never leave your device.
 
 | | Opens | Saves |
 | --- | --- | --- |
-| **Pictures** | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, SVG, HEIC, PSD, TGA, JP2, QOI, and camera RAW: CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, PDF |
+| **Pictures** | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, SVG, HEIC, PSD, TGA, JP2, QOI, DDS, EXR, HDR, PCX, PNM, and camera RAW (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 and 17 more) | JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, PDF |
 | **Video** | MP4, WebM, MOV, MKV, TS | MP4, WebM, MOV, MKV, GIF, or only the sound |
-| **Sound** | MP3, M4A, WAV, OGG, FLAC, AAC | MP3, M4A, WAV, OGG, FLAC |
-| **Documents** | Word (docx), HTML, Markdown, EPUB, TXT | PDF and the same five |
+| **Sound** | MP3, M4A, WAV, OGG, FLAC, AAC, AIFF | MP3, M4A, WAV, OGG, FLAC |
+| **Documents** | Word (docx), HTML, Markdown, EPUB, TXT, ODT, RTF, PowerPoint (pptx), FB2 | PDF, Word, HTML, Markdown, EPUB, TXT |
 | **PDFs** | PDF | One PDF of them all, one of each page, JPG or PNG pictures of the pages, or the text |
-| **Tables** | CSV, TSV, Excel (xlsx), JSON, YAML, XML | The same six |
-| **Subtitles** | SRT, VTT, ASS | The same three |
-| **Archives** | ZIP, 7Z, RAR, TAR, GZ, XZ, BZ2, ISO | ZIP, TGZ, TAR |
-| **Fonts** | TTF, OTF, WOFF, WOFF2 | WOFF2, WOFF, TTF (or OTF, when the font is drawn that way) |
+| **Tables** | CSV, TSV, Excel (xlsx), JSON, JSONL, YAML, TOML, XML, ODS | The same, except ODS |
+| **Subtitles** | SRT, VTT, ASS, LRC, SBV | SRT, VTT, ASS, LRC, or only the text |
+| **Archives** | ZIP, 7Z, RAR, TAR, GZ, XZ, BZ2, CAB, ISO | ZIP, TGZ, TAR |
+| **Fonts** | TTF, OTF, WOFF, WOFF2, TTC | WOFF2, WOFF, TTF (or OTF, when the font is drawn that way) |
 
 - A look at every result before you download it, and for pictures a comparison with the original
 - Many files at once, with one zip to download
@@ -28,7 +28,7 @@ Files never leave your device.
 - A video that already fits the format is copied rather than made again, so nothing is lost
 - Install it as an app. Converters you have used also work without a connection
 
-Documents keep their words, headings, lists, tables, links and pictures, not their exact layout, fonts or colours. PDFs made from them can hold Latin, Greek and Cyrillic letters. Pictures a document only links to are left out rather than fetched.
+Documents keep their words, headings, lists, tables, links and pictures, not their exact layout, fonts or colours. A presentation becomes its words, tables and pictures, slide by slide. PDFs made from them can hold Latin, Greek and Cyrillic letters. Pictures a document only links to are left out rather than fetched.
 
 Archives keep names, folders and dates. Those locked with a password don't open, and shortcuts inside (symbolic links) are left out.
 

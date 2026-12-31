@@ -3,12 +3,14 @@ import {
   type IMagickImage, type IMagickImageCollection,
 } from '@imagemagick/magick-wasm'
 import wasm from '@imagemagick/magick-wasm/magick.wasm?url'
-import { formatOf, rename, type FormatId } from './formats'
+import { formatOf, RAW, rename, type FormatId } from './formats'
 import { Problem, type Job, type Result, type Settings, type Tell } from './types'
 
 /** These can't be told apart by their first bytes, or look like a plain TIFF. */
-const NEEDS_NAME: FormatId[] = ['tga', 'ico', 'cr2', 'cr3', 'nef', 'arw', 'dng', 'raf', 'orf', 'rw2']
+const NEEDS_NAME: FormatId[] = ['tga', 'ico', ...RAW]
 const NO_CLEAR_AREAS: FormatId[] = ['jpg', 'pdf']
+/** These keep light as it is measured, not as it is seen. */
+const LINEAR: FormatId[] = ['exr', 'hdr']
 const MOVES: FormatId[] = ['gif', 'webp']
 
 let ready: Promise<void> | undefined
@@ -29,6 +31,13 @@ export async function convertImage({ file, from, to, settings }: Job, tell: Tell
 
   return ImageMagick.readCollection(bytes, reading, async (images): Promise<Result> => {
     if (!images.length) throw new Error('No picture in the file')
+    if (LINEAR.includes(from)) {
+      for (const image of images) {
+        // Going there and back also corrects what the file says about its brightness.
+        image.colorSpace = ColorSpace.RGB
+        image.colorSpace = ColorSpace.sRGB
+      }
+    }
     const save = (data: Uint8Array, number?: number) => new File([data.slice()], rename(file.name, to, number), { type: formatOf(to).mime })
 
     if (MOVES.includes(from) && images.length > 1) {
