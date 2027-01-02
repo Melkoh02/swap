@@ -59,7 +59,7 @@ svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
 }
 
 .header { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 10px 12px; }
-.header h1 { margin: 0; padding: 0 8px; font-size: 16px; font-weight: 650; }
+.header h1 { margin: 0; padding: 0 8px 0 4px; font-size: 16px; font-weight: 650; }
 .header .push { flex: 1; }
 .header .primary { margin-left: 8px; }
 
@@ -210,12 +210,13 @@ input[type='range']::-moz-range-thumb { width: 15px; height: 15px; border: 0; bo
   .look { padding: 12px; }
   .file .eye { min-width: 28px; padding: 0; }
   .header { padding: 8px; }
+  .header { --app-menu-height: 42px; }
   .header .tool { height: 42px; }
   .header .primary { height: 42px; padding: 0 14px; }
   .empty strong { font-size: 21px; }
   .samples { max-width: 340px; column-gap: 16px; }
   /* With files here there is only room for what to do with them. */
-  .header .install:has(~ .primary) { display: none; }
+  .header .install:has(~ .primary), .header h1:has(~ .primary) { display: none; }
 }
 
 /* Motion. None of it runs when the device asks for less. */
