@@ -2,6 +2,12 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2027-01-02
+
+### Fixed
+
+- The Games icon in the menu shows the word card on its forehead
+
 ## [1.3.0] - 2027-01-02
 
 ### Added
@@ -61,6 +67,7 @@ The first release.
 - Installs as an app, and works offline with the converters already used
 - Phone layout
 
+[1.3.1]: https://github.com/Melkoh02/swap/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Melkoh02/swap/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Melkoh02/swap/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Melkoh02/swap/releases/tag/v1.1.0
