@@ -2,6 +2,16 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2027-01-02
+
+### Added
+
+- A menu with all of Melkoh's apps: click the logo at the top left to open another one in a new tab
+
+### Changed
+
+- On phones, the name Swap makes room for the buttons once there are files
+
 ## [1.2.0] - 2026-12-31
 
 ### Added
@@ -51,6 +61,7 @@ The first release.
 - Installs as an app, and works offline with the converters already used
 - Phone layout
 
+[1.3.0]: https://github.com/Melkoh02/swap/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Melkoh02/swap/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Melkoh02/swap/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Melkoh02/swap/releases/tag/v1.0.0
