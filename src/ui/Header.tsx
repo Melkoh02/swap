@@ -1,3 +1,4 @@
+import '../app-menu/app-menu.js'
 import { Download, MonitorDown, Plus } from 'lucide-react'
 import { download, joinPdfs } from '../download'
 import { install, useInstall } from '../install'
@@ -10,6 +11,7 @@ export function Header() {
   const canInstall = useInstall((s) => !!s.prompt)
   return (
     <header className="header">
+      <app-menu current="swap" />
       <h1>Swap</h1>
       <span className="push" />
       {canInstall && <button type="button" className="tool install" title="Install as an app" onClick={install}><MonitorDown /><b>Install</b></button>}

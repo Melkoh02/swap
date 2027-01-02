@@ -47,6 +47,7 @@ npm run dev
 | --- | --- |
 | `src/convert` | The formats and one engine for each kind of file. Runs in a worker |
 | `src/ui` | The interface |
+| `src/app-menu` | The menu with all the apps, behind the logo. A copy: the original is in [melkoh.dev](https://github.com/Melkoh02/melkoh.dev/tree/master/app-menu) |
 | `src/preview.ts` | Turns a result into something the page can show |
 | `src/queue.ts` | Hands files to the workers and stops them |
 
